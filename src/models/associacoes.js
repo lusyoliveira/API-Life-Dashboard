@@ -21,7 +21,8 @@ import Episodio from "./Episodio.js";
 Agenda.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
 Agenda.belongsTo(Status, { foreignKey: "statusId", as: "Status" });
 Agenda.belongsTo(Tipo, { foreignKey: "tipoId", as: "Tipo" });
-Agenda.belongsTo(Contatos, { foreignKey: "contatosIds", as: "Contatos" });
+Agenda.belongsToMany(Contatos, { through: "AgendaContatos", as: "Contatos", foreignKey: "agendaId", otherKey: "contatoId" });
+Contatos.belongsToMany(Agenda, { through: "AgendaContatos", as: "Agenda", foreignKey: "contatoId", otherKey: "agendaId" });
 Catalogo.belongsTo(Tipo, { foreignKey: "tipoId", as: "Tipo" });
 Catalogo.belongsTo(Status, { foreignKey: "statusId", as: "Status" });
 Catalogo.belongsTo(Plataforma, { foreignKey: "plataformaId", as: "Plataforma" });
@@ -56,7 +57,10 @@ Clima.hasMany(ClimaDaily, { foreignKey: "climaId", as: "ClimaDaily" });
 Clima.hasOne(ClimaDailyUnits, { foreignKey: "climaId", as: "ClimaDailyUnits" });
 Catalogo.hasMany(Temporada, { foreignKey: "tituloId", as: "listaTemporadas", onDelete: "CASCADE" });
 Temporada.hasMany(Episodio, { foreignKey: "temporadaId", as: "listaEpisodios", onDelete: "CASCADE" });
-Contatos.hasMany(Agenda, { foreignKey: "contatosIds", as: "Agenda" });
+//Contatos.hasMany(Agenda, { foreignKey: "contatosIds", as: "Agenda" });
+
+
+
 
 export {
   Agenda,

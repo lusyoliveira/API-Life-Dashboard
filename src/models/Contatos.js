@@ -25,11 +25,7 @@ const Contatos = sequelize.define("Contatos", {
   },
    apelido:{
     type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      notNull: { msg: "Apelido é obrigatório" },
-      notEmpty: { msg: "Apelido não pode ser enviado em branco" }
-    }
+    allowNull: true
   },
    telefone:{
     type: DataTypes.STRING,
@@ -41,30 +37,18 @@ const Contatos = sequelize.define("Contatos", {
   },
    telefoneSecundario:{
     type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      notNull: { msg: "Telefone secundário é obrigatório" },
-      notEmpty: { msg: "Telefone secundário não pode ser enviado em branco" }
-    }
+    allowNull: true
   },
    email:{
     type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      notNull: { msg: "Email é obrigatório" },
-      notEmpty: { msg: "Email não pode ser enviado em branco" }
-    }
+    allowNull: true
   },
   dataNascimento : {
     type: DataTypes.DATE,
-    allowNull: false,
-    validate: {
-      notNull: { msg: "Data de nascimento é obrigatória" },
-      notEmpty: { msg: "Data de nascimento não pode ser enviada em branco" }
-    }
+    allowNull: true
   },
   foto: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true
   },
   empresa: {
@@ -92,7 +76,7 @@ const Contatos = sequelize.define("Contatos", {
     allowNull: true
   },
   notas: {
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true
   },
   favorito: {
