@@ -18,7 +18,7 @@ async function conectarDB() {
         await sequelize.authenticate();
         console.log("✅ Conectado ao SQLite com sucesso!");
 
-        await sequelize.sync(); // cria tabelas automaticamente
+         await sequelize.sync(); // cria tabelas automaticamente
         console.log("📦 Tabelas sincronizadas!");
 
     } catch (erro) {

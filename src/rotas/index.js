@@ -4,6 +4,7 @@ import catalogo from "./catalogoRotas.js";
 import cursos from "./cursosRotas.js";
 import contas from "./contasRotas.js";
 import configuracoes from "./configuracoesRotas.js";
+import contatos from "./contatosRotas.js";
 import categoria from "./categoriaRotas.js";
 import clima from "./climaRotas.js"
 import episodios from "./episodioRotas.js"
@@ -30,6 +31,7 @@ const rotas = (app) => {
     app.use(contas);
     app.use(configuracoes);
     app.use(clima);
+    app.use(contatos);
     app.use(episodios);
     app.use(plataformas);
     app.use(status);

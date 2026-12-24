@@ -28,7 +28,7 @@ const Agenda = sequelize.define("Agenda", {
     allowNull: false,
     validate: {
       notNull: { msg: "ID identificador da categoria é obrigatória" },
-      notEmpty: { msg: "Data não pode ser enviado em branco" }
+      notEmpty: { msg: "ID não pode ser enviado em branco" }
     }
   },
   statusId: {
@@ -36,7 +36,7 @@ const Agenda = sequelize.define("Agenda", {
     allowNull: false,
     validate: {
       notNull: { msg: "ID identificador do status é obrigatório" },
-      notEmpty: { msg: "Data não pode ser enviado em branco" }
+      notEmpty: { msg: "ID não pode ser enviado em branco" }
     }
   },
   tipoId: {
@@ -44,7 +44,7 @@ const Agenda = sequelize.define("Agenda", {
     allowNull: false,
     validate: {
       notNull: { msg: "ID identificador do tipo é obrigatório" },
-      notEmpty: { msg: "Data não pode ser enviado em branco" }
+      notEmpty: { msg: "ID não pode ser enviado em branco" }
     }
   },
   recorrente: {
@@ -52,7 +52,21 @@ const Agenda = sequelize.define("Agenda", {
   },
   periodicidade: {
     type: DataTypes.STRING
-  }
+  },
+  contatos : {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    validate: {
+      notNull: { msg: "ID identificador do status é obrigatório" },
+      notEmpty: { msg: "ID não pode ser enviado em branco" }
+    }
+  },
+  contatosIds : { type: DataTypes.INTEGER, allowNull: false,
+        validate: {
+        notNull: { msg: "Contatos é obrigatório" },
+        notEmpty: { msg: "Contatos não pode ser enviado em branco" } 
+        }
+    }
 }, {
   tableName: "agendas",
   timestamps: false
