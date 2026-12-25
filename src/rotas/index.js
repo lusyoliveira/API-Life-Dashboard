@@ -7,14 +7,16 @@ import configuracoes from "./configuracoesRotas.js";
 import contatos from "./contatosRotas.js";
 import categoria from "./categoriaRotas.js";
 import clima from "./climaRotas.js"
+import diario from "./diarioRotas.js"
 import episodios from "./episodioRotas.js"
+import etiquetas from "./etiquetasRoutes.js"
+import gruposTarefas from "./gruposTarefasRotas.js";
 import plataformas from "./plataformaRotas.js"
 import status from "./statusRotas.js";
 import tarefas from "./tarefasRotas.js";
 import temporada from "./temporadaRotas.js"
 import tipos from "./tiposRotas.js";
 import transacoes from "./transacoesRotas.js"
-import gruposTarefas from "./gruposTarefasRotas.js";
 import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 const swaggerJson = JSON.parse(fs.readFileSync("./src/swagger.json", "utf8"));
@@ -33,7 +35,9 @@ const rotas = (app) => {
     app.use(configuracoes);
     app.use(clima);
     app.use(contatos);
+    app.use(diario);
     app.use(episodios);
+    app.use(etiquetas);
     app.use(plataformas);
     app.use(status);
     app.use(tarefas);

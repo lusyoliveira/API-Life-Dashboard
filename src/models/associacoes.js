@@ -1,23 +1,25 @@
 import Agenda from "./Agenda.js";
+import Area from "./Area.js";
 import Catalogo from "./Catalogo.js";
 import Curso from "./Curso.js";
 import Conta from "./Conta.js";
 import Categoria from "./Categoria.js";
 import Contatos from "./Contatos.js";
-import GruposTarefas from "./GruposTarefas.js";
-import Status from "./Status.js";
-import Plataforma from "./Plataforma.js";
-import Area from "./Area.js";
 import Clima from "./Clima.js";
 import ClimaDaily from "./ClimaDaily.js";
 import ClimaDailyUnits from "./ClimaDailyUnits.js";
 import ClimaCurrent from "./ClimaCurrent.js";
 import ClimaCurrentUnits from "./ClimaCurrentUnits.js";
+import Diario from "./Diario.js";
+import Episodio from "./Episodio.js";
+import Etiquetas from "./Etiquetas.js";
+import GruposTarefas from "./GruposTarefas.js";
+import Status from "./Status.js";
+import Plataforma from "./Plataforma.js";
 import Tarefas from "./Tarefa.js";
 import Tipo from "./Tipo.js";
 import Transacao from "./Transacao.js";
-import Temporada from "./Temporada.js"
-import Episodio from "./Episodio.js";
+import Temporada from "./Temporada.js";
 
 // Relacionamentos
 Agenda.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
@@ -31,15 +33,30 @@ Catalogo.belongsTo(Plataforma, { foreignKey: "plataformaId", as: "Plataforma" })
 Curso.belongsTo(Plataforma, { foreignKey: "plataformaId", as: "Plataforma" });
 Curso.belongsTo(Area, { foreignKey: "areaId", as: "Area" });
 Curso.belongsTo(Status, { foreignKey: "statusId", as: "Status" });
+ClimaDaily.belongsTo(Clima, { foreignKey: "climaId" });
+ClimaDailyUnits.belongsTo(Clima, { foreignKey: "climaId" });
+ClimaCurrent.belongsTo(Clima, { foreignKey: "climaId" });
+ClimaCurrentUnits.belongsTo(Clima, { foreignKey: "climaId" });
+// Corrigido: ambos os lados da associação N:N usam a tabela intermediária 'diario_entradas_etiquetas'
+Diario.belongsToMany(Etiquetas, {
+  through: "diario_entradas_etiquetas",
+  foreignKey: "entrada_id",
+  otherKey: "etiqueta_id",
+  as: "etiquetas",
+  timestamps: false
+});
+Episodio.belongsTo(Temporada, { foreignKey: "temporadaId", as: "Temporada" });
+Etiquetas.belongsToMany(Diario, {
+  through: "diario_entradas_etiquetas",
+  foreignKey: "etiqueta_id",
+  otherKey: "entrada_id",
+  as: "diario",
+  timestamps: false
+});
 Transacao.belongsTo(Conta, { foreignKey: "contaOrigemId", as: "ContaOrigem" });
 Transacao.belongsTo(Conta, { foreignKey: "contaDestinoId", as: "ContaDestino" });
 Transacao.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
-ClimaDaily.belongsTo(Clima, { foreignKey: "climaId" });
-ClimaDailyUnits.belongsTo(Clima, { foreignKey: "climaId" });  
-ClimaCurrent.belongsTo(Clima, { foreignKey: "climaId" });
-ClimaCurrentUnits.belongsTo(Clima, { foreignKey: "climaId" });
 Temporada.belongsTo(Catalogo, { foreignKey: "tituloId", as: "Catalogo" });
-Episodio.belongsTo(Temporada, { foreignKey: "temporadaId", as: "Temporada" });
 Tarefas.belongsTo(GruposTarefas, { foreignKey: "grupoId", as: "GrupoTarefa" });
 
 Tipo.hasMany(Agenda, { foreignKey: "tipoId" });
@@ -63,8 +80,6 @@ Temporada.hasMany(Episodio, { foreignKey: "temporadaId", as: "listaEpisodios", o
 //Contatos.hasMany(Agenda, { foreignKey: "contatosIds", as: "Agenda" });
 GruposTarefas.hasMany(Tarefas, { foreignKey: "grupoId", as: "Tarefas" });
 
-
-
 export {
   Agenda,
   Area,
@@ -78,6 +93,9 @@ export {
   Contatos,
   Curso,
   Conta,
+  Diario,
+  Etiquetas,
+  Episodio,
   GruposTarefas,
   Plataforma,
   Status,
@@ -85,5 +103,4 @@ export {
   Tipo,
   Transacao,
   Temporada,
-  Episodio
 };
