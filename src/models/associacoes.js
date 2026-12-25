@@ -13,7 +13,7 @@ import ClimaDaily from "./ClimaDaily.js";
 import ClimaDailyUnits from "./ClimaDailyUnits.js";
 import ClimaCurrent from "./ClimaCurrent.js";
 import ClimaCurrentUnits from "./ClimaCurrentUnits.js";
-import Tarefas from "./Tarefas.js";
+import Tarefas from "./Tarefa.js";
 import Tipo from "./Tipo.js";
 import Transacao from "./Transacao.js";
 import Temporada from "./Temporada.js"
@@ -67,7 +67,9 @@ GruposTarefas.hasMany(Tarefas, { foreignKey: "grupoId", as: "Tarefas" });
 
 export {
   Agenda,
+  Area,
   Catalogo,
+  Categoria,
   Clima,
   ClimaCurrent,
   ClimaCurrentUnits,
@@ -75,13 +77,13 @@ export {
   ClimaDailyUnits,
   Contatos,
   Curso,
-  Transacao,
-  Categoria,
-  Status,
-  Tipo,
-  Plataforma,
-  Area,
   Conta,
+  GruposTarefas,
+  Plataforma,
+  Status,
+  Tarefas,
+  Tipo,
+  Transacao,
   Temporada,
   Episodio
 };

@@ -26,7 +26,7 @@ const GruposTarefas = sequelize.define("GruposTarefas", {
     defaultValue: "bi-folder2"
   }
 }, {
-  tableName: "GruposTarefas",
+  tableName: "gruposTarefas",
   timestamps: false
 });
 
