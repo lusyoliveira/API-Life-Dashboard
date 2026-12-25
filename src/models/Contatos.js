@@ -17,11 +17,7 @@ const Contatos = sequelize.define("Contatos", {
   },
   sobrenome: {
     type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      notNull: { msg: "Sobrenome é obrigatório" },
-      notEmpty: { msg: "Sobrenome não pode ser enviado em branco" }
-    }
+    allowNull: true
   },
    apelido:{
     type: DataTypes.STRING,
@@ -84,7 +80,7 @@ const Contatos = sequelize.define("Contatos", {
     allowNull: true
   }
 }, {
-  tableName: "Contatos",
+  tableName: "contatos",
   timestamps: false
 });
 

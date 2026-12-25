@@ -14,6 +14,7 @@ import tarefas from "./tarefasRotas.js";
 import temporada from "./temporadaRotas.js"
 import tipos from "./tiposRotas.js";
 import transacoes from "./transacoesRotas.js"
+import gruposTarefas from "./gruposTarefasRotas.js";
 import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 const swaggerJson = JSON.parse(fs.readFileSync("./src/swagger.json", "utf8"));
@@ -39,6 +40,7 @@ const rotas = (app) => {
     app.use(temporada);
     app.use(transacoes);
     app.use(tipos);
+    app.use(gruposTarefas);
 };
 
 export default rotas;

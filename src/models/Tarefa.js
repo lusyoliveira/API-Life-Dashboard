@@ -26,6 +26,44 @@ const Tarefa = sequelize.define("Tarefa", {
             notNull: { msg: "Feito é obrigatório" },
             notEmpty: { msg: "Feito não pode ser enviado em branco" }
         }
+    },
+    prioridade: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: "media",
+        validate: {
+            isIn: {
+                args: [["baixa", "media", "alta", "urgente"]],
+                msg: "Prioridade inválida"
+            }
+        }
+    },
+    dataLimite: {
+        type: DataTypes.DATE,
+        allowNull: true
+    },
+    progresso: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+        validate: {
+            min: 0,
+            max: 100
+        }
+    },
+    grupoId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+            model: "GruposTarefas",
+            key: "id"
+        },
+        onDelete: "SET NULL",
+        onUpdate: "CASCADE"
+    },
+    notas: {
+        type: DataTypes.TEXT,
+        allowNull: true
     }
 }, {
     tableName: "tarefas",

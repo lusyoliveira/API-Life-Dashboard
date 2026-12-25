@@ -4,7 +4,6 @@ import Service from './Services.js';
 // import Tipo from "../models/Tipo.js";
 // import Agenda from "../models/Agenda.js";
 
-import Service from "./Services.js";
 import { Agenda, Contatos,Categoria,Status,Tipo } from "../models/associacoes.js";
 import { Op } from "sequelize";
 
@@ -146,4 +145,4 @@ class AgendaServices extends Service {
     }
 }
 
-export default AgendaService;
+export default AgendaServices;

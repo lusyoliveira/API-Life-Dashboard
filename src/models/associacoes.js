@@ -1,12 +1,11 @@
 import Agenda from "./Agenda.js";
 import Catalogo from "./Catalogo.js";
 import Curso from "./Curso.js";
-import Transacao from "./Transacao.js";
 import Conta from "./Conta.js";
 import Categoria from "./Categoria.js";
 import Contatos from "./Contatos.js";
+import GruposTarefas from "./GruposTarefas.js";
 import Status from "./Status.js";
-import Tipo from "./Tipo.js";
 import Plataforma from "./Plataforma.js";
 import Area from "./Area.js";
 import Clima from "./Clima.js";
@@ -14,6 +13,9 @@ import ClimaDaily from "./ClimaDaily.js";
 import ClimaDailyUnits from "./ClimaDailyUnits.js";
 import ClimaCurrent from "./ClimaCurrent.js";
 import ClimaCurrentUnits from "./ClimaCurrentUnits.js";
+import Tarefas from "./Tarefas.js";
+import Tipo from "./Tipo.js";
+import Transacao from "./Transacao.js";
 import Temporada from "./Temporada.js"
 import Episodio from "./Episodio.js";
 
@@ -38,6 +40,7 @@ ClimaCurrent.belongsTo(Clima, { foreignKey: "climaId" });
 ClimaCurrentUnits.belongsTo(Clima, { foreignKey: "climaId" });
 Temporada.belongsTo(Catalogo, { foreignKey: "tituloId", as: "Catalogo" });
 Episodio.belongsTo(Temporada, { foreignKey: "temporadaId", as: "Temporada" });
+Tarefas.belongsTo(GruposTarefas, { foreignKey: "grupoId", as: "GrupoTarefa" });
 
 Tipo.hasMany(Agenda, { foreignKey: "tipoId" });
 Tipo.hasMany(Catalogo, { foreignKey: "tipoId" });
@@ -58,7 +61,7 @@ Clima.hasOne(ClimaDailyUnits, { foreignKey: "climaId", as: "ClimaDailyUnits" });
 Catalogo.hasMany(Temporada, { foreignKey: "tituloId", as: "listaTemporadas", onDelete: "CASCADE" });
 Temporada.hasMany(Episodio, { foreignKey: "temporadaId", as: "listaEpisodios", onDelete: "CASCADE" });
 //Contatos.hasMany(Agenda, { foreignKey: "contatosIds", as: "Agenda" });
-
+GruposTarefas.hasMany(Tarefas, { foreignKey: "grupoId", as: "Tarefas" });
 
 
 
