@@ -64,7 +64,15 @@ const Cursos = sequelize.define("Curso", {
         }
     },
     certificado: { type: DataTypes.BOOLEAN },
-    progresso: { type: DataTypes.NUMBER }
+    progresso: { type: DataTypes.NUMBER },
+    link: {
+        type: DataTypes.STRING,
+        allowNull:true
+    },
+    anotacoes: {
+        type: DataTypes.STRING,
+        allowNull: true
+    }
 }, {
     tableName: "cursos",
     timestamps: false

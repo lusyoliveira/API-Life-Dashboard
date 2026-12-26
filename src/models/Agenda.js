@@ -66,7 +66,15 @@ const Agenda = sequelize.define("Agenda", {
         notNull: { msg: "Contatos é obrigatório" },
         notEmpty: { msg: "Contatos não pode ser enviado em branco" } 
         }
-    }
+    },
+  descricao: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  local: {
+    type: DataTypes.STRING,
+    allowNull: true
+  }
 }, {
   tableName: "agendas",
   timestamps: false

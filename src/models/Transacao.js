@@ -64,6 +64,7 @@ const Transacao = sequelize.define("Transacao", {
     recorrenciaFim: { type: DataTypes.DATE },
     UltimaGeracao: { type: DataTypes.DATE },
     recorrenciaId: { type: DataTypes.INTEGER },
+    pago: { type: DataTypes.BOOLEAN }
 }, {
     tableName: "transacoes",
     timestamps: false
