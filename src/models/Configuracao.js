@@ -10,6 +10,10 @@ const Configuracao = sequelize.define("Configuracao", {
             notEmpty: { msg: "Ativa MyAnimeList não pode ser enviado em branco" }
         } 
     },
+    chaveMAL: { type: DataTypes.STRING },
+    usuarioMAL: { type: DataTypes.STRING },
+    ultimaSincronizacaoMAL: { type: DataTypes.DATE, allowNull: true },
+    primeiraSincronizacaoMALConcluida: { type: DataTypes.DATE, allowNull: true },
     ativaOutlook: { type: DataTypes.BOOLEAN,
         allowNull: false,
         validate: {
@@ -54,7 +58,8 @@ const Configuracao = sequelize.define("Configuracao", {
             notNull: { msg: "Salvar Imagem é obrigatório" },
             notEmpty: { msg: "Salvar Imagem não pode ser enviado em branco" }
         }
-    }
+    },
+    ultimaAtualizacaoClima: { type: DataTypes.DATE, allowNull: true },
 }, {
     tableName: "configuracoes",
     timestamps: false

@@ -63,6 +63,7 @@ const Catalogo = sequelize.define("Catalogo", {
     first_air_date: { type: DataTypes.DATE, allowNull: true },
     year: { type: DataTypes.INTEGER, allowNull: true },
     vote_average: { type: DataTypes.FLOAT, allowNull: true },
+    IdMAL: { type: DataTypes.INTEGER, allowNull: true },
 }, { 
     tableName: "catalogos",
     timestamps: false

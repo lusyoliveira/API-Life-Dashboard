@@ -1698,6 +1698,163 @@
         }
       }
     },
+    "/Contatos": {
+      "post": {
+        "summary": "Cadastrar um novo Contatos/categoria global.",
+        "tags": [
+          "Contatos"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contatos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Contatos cadastrado com sucesso"
+          },
+          "400": {
+            "description": "Dados incorretos fornecidos"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar todos os Contatos cadastrados.",
+        "tags": [
+          "Contatos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de Contatos retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Contatos"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      }
+    },
+    "/Contatos/{id}": {
+      "get": {
+        "summary": "Buscar um Contatos específico pelo ID.",
+        "tags": [
+          "Contatos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID do Contatos"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contatos encontrado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contatos"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Contatos não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "put": {
+        "summary": "Atualizar um Contatos completo por ID.",
+        "tags": [
+          "Contatos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contatos"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contatos atualizado com sucesso"
+          },
+          "400": {
+            "description": "Dados incorretos fornecidos"
+          },
+          "404": {
+            "description": "Contatos não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Excluir um Contatos por ID.",
+        "tags": [
+          "Contatos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contatos excluído com sucesso"
+          },
+          "404": {
+            "description": "Contatos não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      }
+    },
     "/cursos": {
       "post": {
         "summary": "Cadastrar um novo curso.",
@@ -1855,25 +2012,25 @@
         }
       }
     },
-    "/tarefas": {
+    "/Diario": {
       "post": {
-        "summary": "Cadastrar uma nova tarefa.",
+        "summary": "Cadastrar um novo Diario/categoria global.",
         "tags": [
-          "Tarefas"
+          "Diario"
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Tarefa"
+                "$ref": "#/components/schemas/Diario"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Tarefa cadastrada com sucesso"
+            "description": "Diario cadastrado com sucesso"
           },
           "400": {
             "description": "Dados incorretos fornecidos"
@@ -1884,23 +2041,127 @@
         }
       },
       "get": {
-        "summary": "Listar todas as tarefas cadastradas.",
+        "summary": "Listar todos os Diario cadastrados.",
         "tags": [
-          "Tarefas"
+          "Diario"
         ],
         "responses": {
           "200": {
-            "description": "Lista de tarefas retornada com sucesso",
+            "description": "Lista de Diario retornada com sucesso",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Tarefa"
+                    "$ref": "#/components/schemas/Diario"
                   }
                 }
               }
             }
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      }
+    },
+    "/Diario/{id}": {
+      "get": {
+        "summary": "Buscar um Diario específico pelo ID.",
+        "tags": [
+          "Diario"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID do Diario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Diario encontrado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diario"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Diario não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "put": {
+        "summary": "Atualizar um Diario completo por ID.",
+        "tags": [
+          "Diario"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Diario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Diario atualizado com sucesso"
+          },
+          "400": {
+            "description": "Dados incorretos fornecidos"
+          },
+          "404": {
+            "description": "Diario não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Excluir um Diario por ID.",
+        "tags": [
+          "Diario"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Diario excluído com sucesso"
+          },
+          "404": {
+            "description": "Diario não encontrado"
           },
           "500": {
             "description": "Erro interno do servidor"
@@ -2222,6 +2483,59 @@
         }
       }
     },
+    "/tarefas": {
+      "post": {
+        "summary": "Cadastrar uma nova tarefa.",
+        "tags": [
+          "Tarefas"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tarefa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tarefa cadastrada com sucesso"
+          },
+          "400": {
+            "description": "Dados incorretos fornecidos"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar todas as tarefas cadastradas.",
+        "tags": [
+          "Tarefas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de tarefas retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tarefa"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      }
+    },
     "/tarefas/{id}": {
       "get": {
         "summary": "Buscar uma tarefa específica pelo ID.",
@@ -2319,6 +2633,163 @@
           },
           "404": {
             "description": "Tarefa não encontrada"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      }
+    },
+    "/tipos": {
+      "post": {
+        "summary": "Cadastrar um novo tipo/categoria global.",
+        "tags": [
+          "Tipos"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tipo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tipo cadastrado com sucesso"
+          },
+          "400": {
+            "description": "Dados incorretos fornecidos"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar todos os tipos cadastrados.",
+        "tags": [
+          "Tipos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de tipos retornada com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tipo"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      }
+    },
+    "/tipos/{id}": {
+      "get": {
+        "summary": "Buscar um tipo específico pelo ID.",
+        "tags": [
+          "Tipos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "ID do tipo"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tipo encontrado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tipo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tipo não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "put": {
+        "summary": "Atualizar um tipo completo por ID.",
+        "tags": [
+          "Tipos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tipo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tipo atualizado com sucesso"
+          },
+          "400": {
+            "description": "Dados incorretos fornecidos"
+          },
+          "404": {
+            "description": "Tipo não encontrado"
+          },
+          "500": {
+            "description": "Erro interno do servidor"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Excluir um tipo por ID.",
+        "tags": [
+          "Tipos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tipo excluído com sucesso"
+          },
+          "404": {
+            "description": "Tipo não encontrado"
           },
           "500": {
             "description": "Erro interno do servidor"
@@ -2638,163 +3109,6 @@
           },
           "404": {
             "description": "Usuário não encontrado"
-          },
-          "500": {
-            "description": "Erro interno do servidor"
-          }
-        }
-      }
-    },
-    "/tipos": {
-      "post": {
-        "summary": "Cadastrar um novo tipo/categoria global.",
-        "tags": [
-          "Tipos"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Tipo"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Tipo cadastrado com sucesso"
-          },
-          "400": {
-            "description": "Dados incorretos fornecidos"
-          },
-          "500": {
-            "description": "Erro interno do servidor"
-          }
-        }
-      },
-      "get": {
-        "summary": "Listar todos os tipos cadastrados.",
-        "tags": [
-          "Tipos"
-        ],
-        "responses": {
-          "200": {
-            "description": "Lista de tipos retornada com sucesso",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Tipo"
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Erro interno do servidor"
-          }
-        }
-      }
-    },
-    "/tipos/{id}": {
-      "get": {
-        "summary": "Buscar um tipo específico pelo ID.",
-        "tags": [
-          "Tipos"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            },
-            "description": "ID do tipo"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tipo encontrado com sucesso",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Tipo"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Tipo não encontrado"
-          },
-          "500": {
-            "description": "Erro interno do servidor"
-          }
-        }
-      },
-      "put": {
-        "summary": "Atualizar um tipo completo por ID.",
-        "tags": [
-          "Tipos"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Tipo"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tipo atualizado com sucesso"
-          },
-          "400": {
-            "description": "Dados incorretos fornecidos"
-          },
-          "404": {
-            "description": "Tipo não encontrado"
-          },
-          "500": {
-            "description": "Erro interno do servidor"
-          }
-        }
-      },
-      "delete": {
-        "summary": "Excluir um tipo por ID.",
-        "tags": [
-          "Tipos"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Tipo excluído com sucesso"
-          },
-          "404": {
-            "description": "Tipo não encontrado"
           },
           "500": {
             "description": "Erro interno do servidor"
