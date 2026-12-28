@@ -1,13 +1,14 @@
 import express from "express";
 import ConfiguracoesController from "../controllers/configuracoesController.js";
+import { autenticar } from "../middlewares/authMiddleware.js";
 
 const rotas = express.Router();
 
-rotas.get("/configuracoes", ConfiguracoesController.listarTodosRegistros);
-rotas.get("/configuracoes/:id", ConfiguracoesController.listarRegistrosPorID);
-rotas.post("/configuracoes", ConfiguracoesController.cadastrarRegistro);
-rotas.patch("/configuracoes/:id", ConfiguracoesController.atualizarRegistro)
-rotas.put("/configuracoes/:id", ConfiguracoesController.atualizarRegistro);
-rotas.delete("/configuracoes/:id", ConfiguracoesController.excluirRegistro);
+rotas
+  .get("/configuracoes", autenticar, ConfiguracoesController.listarTodosRegistros)
+  .get("/configuracoes/:id", autenticar, ConfiguracoesController.listarRegistrosPorID)
+  .post("/configuracoes", autenticar, ConfiguracoesController.cadastrarRegistro)
+  .put("/configuracoes/:id", autenticar, ConfiguracoesController.atualizarRegistro)
+  .patch("/configuracoes/:id", autenticar, ConfiguracoesController.atualizarRegistro);
 
 export default rotas;

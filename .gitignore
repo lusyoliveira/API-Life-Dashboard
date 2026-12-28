@@ -1,5 +1,4 @@
 node_modules
 .env
-reconciliarImagens.js
-importarBanco.js
 /src/assets/img
+/scripts

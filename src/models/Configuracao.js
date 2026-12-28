@@ -60,6 +60,12 @@ const Configuracao = sequelize.define("Configuracao", {
         }
     },
     ultimaAtualizacaoClima: { type: DataTypes.DATE, allowNull: true },
+    usuarioId: { type: DataTypes.INTEGER, ref: 'usuarios', allowNull: false,
+        validate: {
+        notNull: { msg: "Usuário é obrigatório" },
+        notEmpty: { msg: "Usuário não pode ser enviado em branco" } 
+        }
+    }
 }, {
     tableName: "configuracoes",
     timestamps: false

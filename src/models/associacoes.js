@@ -20,6 +20,11 @@ import Tarefas from "./Tarefa.js";
 import Tipo from "./Tipo.js";
 import Transacao from "./Transacao.js";
 import Temporada from "./Temporada.js";
+import Usuario from "./Usuario.js";
+import SessaoUsuario from "./SessaoUsuario.js";
+import TokenRecuperacaoSenha from "./TokenRecuperacaoSenha.js";
+import LogSeguranca from "./LogSeguranca.js";
+import Configuracao from "./Configuracao.js";
 
 // Relacionamentos
 Agenda.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
@@ -80,6 +85,19 @@ Temporada.hasMany(Episodio, { foreignKey: "temporadaId", as: "listaEpisodios", o
 //Contatos.hasMany(Agenda, { foreignKey: "contatosIds", as: "Agenda" });
 GruposTarefas.hasMany(Tarefas, { foreignKey: "grupoId", as: "Tarefas" });
 
+// Relacionamentos de Autenticação e Segurança
+Usuario.hasMany(SessaoUsuario, { foreignKey: "usuarioId", as: "Sessoes", onDelete: "CASCADE" });
+SessaoUsuario.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(TokenRecuperacaoSenha, { foreignKey: "usuarioId", as: "TokensRecuperacao", onDelete: "CASCADE" });
+TokenRecuperacaoSenha.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(LogSeguranca, { foreignKey: "usuarioId", as: "LogsSeguranca", onDelete: "SET NULL" });
+LogSeguranca.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasOne(Configuracao, { foreignKey: "usuarioId", as: "Configuracao", onDelete: "CASCADE" });
+Configuracao.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
 export {
   Agenda,
   Area,
@@ -103,4 +121,9 @@ export {
   Tipo,
   Transacao,
   Temporada,
+  Usuario,
+  SessaoUsuario,
+  TokenRecuperacaoSenha,
+  LogSeguranca,
+  Configuracao,
 };

@@ -1,4 +1,5 @@
 import agenda from "./agendaRotas.js";
+import autenticacao from "./authRotas.js"
 import areas from "./areasRotas.js";
 import catalogo from "./catalogoRotas.js";
 import cursos from "./cursosRotas.js";
@@ -17,6 +18,7 @@ import tarefas from "./tarefasRotas.js";
 import temporada from "./temporadaRotas.js"
 import tipos from "./tiposRotas.js";
 import transacoes from "./transacoesRotas.js"
+
 import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 const swaggerJson = JSON.parse(fs.readFileSync("./src/swagger.json", "utf8"));
@@ -27,6 +29,7 @@ const rotas = (app) => {
     );
     app.use("/life-dashboard-docs", swaggerUi.serve, swaggerUi.setup(swaggerJson));
     app.use(agenda);
+    app.use(autenticacao)
     app.use(areas);
     app.use(catalogo);
     app.use(categoria);
