@@ -25,6 +25,16 @@ import SessaoUsuario from "./SessaoUsuario.js";
 import TokenRecuperacaoSenha from "./TokenRecuperacaoSenha.js";
 import LogSeguranca from "./LogSeguranca.js";
 import Configuracao from "./Configuracao.js";
+import Habito from "./Habito.js";
+import HabitoRegistro from "./HabitoRegistro.js";
+import Refeicao from "./Refeicao.js";
+import Exercicio from "./Exercicio.js";
+import CronogramaExercicio from "./CronogramaExercicio.js";
+import MonitoramentoSono from "./MonitoramentoSono.js";
+import MonitoramentoPeso from "./MonitoramentoPeso.js";
+import CicloMenstrual from "./CicloMenstrual.js";
+import Medicamento from "./Medicamento.js";
+import MedicamentoRegistro from "./MedicamentoRegistro.js";
 
 // Relacionamentos
 Agenda.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
@@ -42,7 +52,6 @@ ClimaDaily.belongsTo(Clima, { foreignKey: "climaId" });
 ClimaDailyUnits.belongsTo(Clima, { foreignKey: "climaId" });
 ClimaCurrent.belongsTo(Clima, { foreignKey: "climaId" });
 ClimaCurrentUnits.belongsTo(Clima, { foreignKey: "climaId" });
-// Corrigido: ambos os lados da associação N:N usam a tabela intermediária 'diario_entradas_etiquetas'
 Diario.belongsToMany(Etiquetas, {
   through: "diario_entradas_etiquetas",
   foreignKey: "entrada_id",
@@ -98,6 +107,37 @@ LogSeguranca.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
 Usuario.hasOne(Configuracao, { foreignKey: "usuarioId", as: "Configuracao", onDelete: "CASCADE" });
 Configuracao.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
 
+// Relacionamentos do módulo Cuidados Pessoais
+Usuario.hasMany(Habito, { foreignKey: "usuarioId", as: "Habitos", onDelete: "CASCADE" });
+Habito.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+Habito.hasMany(HabitoRegistro, { foreignKey: "habitoId", as: "Registros", onDelete: "CASCADE" });
+HabitoRegistro.belongsTo(Habito, { foreignKey: "habitoId", as: "Habito" });
+HabitoRegistro.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(Refeicao, { foreignKey: "usuarioId", as: "Refeicoes", onDelete: "CASCADE" });
+Refeicao.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(Exercicio, { foreignKey: "usuarioId", as: "Exercicios", onDelete: "CASCADE" });
+Exercicio.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(CronogramaExercicio, { foreignKey: "usuarioId", as: "CronogramaExercicios", onDelete: "CASCADE" });
+CronogramaExercicio.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(MonitoramentoSono, { foreignKey: "usuarioId", as: "RegistrosSono", onDelete: "CASCADE" });
+MonitoramentoSono.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(MonitoramentoPeso, { foreignKey: "usuarioId", as: "RegistrosPeso", onDelete: "CASCADE" });
+MonitoramentoPeso.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(CicloMenstrual, { foreignKey: "usuarioId", as: "CiclosMenstruais", onDelete: "CASCADE" });
+CicloMenstrual.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(Medicamento, { foreignKey: "usuarioId", as: "Medicamentos", onDelete: "CASCADE" });
+Medicamento.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+Medicamento.hasMany(MedicamentoRegistro, { foreignKey: "medicamentoId", as: "Registros", onDelete: "CASCADE" });
+MedicamentoRegistro.belongsTo(Medicamento, { foreignKey: "medicamentoId", as: "Medicamento" });
+MedicamentoRegistro.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
 export {
   Agenda,
   Area,
@@ -126,4 +166,14 @@ export {
   TokenRecuperacaoSenha,
   LogSeguranca,
   Configuracao,
+  Habito,
+  HabitoRegistro,
+  Refeicao,
+  Exercicio,
+  CronogramaExercicio,
+  MonitoramentoSono,
+  MonitoramentoPeso,
+  CicloMenstrual,
+  Medicamento,
+  MedicamentoRegistro,
 };

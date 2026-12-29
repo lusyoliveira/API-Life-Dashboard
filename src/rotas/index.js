@@ -18,7 +18,7 @@ import tarefas from "./tarefasRotas.js";
 import temporada from "./temporadaRotas.js"
 import tipos from "./tiposRotas.js";
 import transacoes from "./transacoesRotas.js"
-
+import cuidadosPessoais from "./cuidadosPessoaisRotas.js"
 import swaggerUi from "swagger-ui-express";
 import fs from "fs";
 const swaggerJson = JSON.parse(fs.readFileSync("./src/swagger.json", "utf8"));
@@ -33,11 +33,12 @@ const rotas = (app) => {
     app.use(areas);
     app.use(catalogo);
     app.use(categoria);
-    app.use(cursos);
     app.use(contas);
     app.use(configuracoes);
     app.use(clima);
     app.use(contatos);
+    app.use(cursos);
+    app.use(cuidadosPessoais);
     app.use(diario);
     app.use(episodios);
     app.use(etiquetas);
