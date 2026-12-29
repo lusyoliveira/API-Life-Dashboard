@@ -93,8 +93,15 @@ class AuthController {
 
   meuPerfil = async (req, res, next) => {
     try {
+      if (!req.usuario || !req.sessao) {
+        return res.status(200).json({
+          autenticado: false,
+          usuario: null
+        });
+      }
       const sessoes = await authService.listarSessoes(req.usuario.id, req.sessao.id);
-      res.status(200).json({
+      return res.status(200).json({
+        autenticado: true,
         usuario: serializarUsuario(req.usuario, { incluirEmail: true, incluirSeguranca: true }),
         sessaoAtualId: req.sessao.id,
         sessoesAtivas: sessoes.length

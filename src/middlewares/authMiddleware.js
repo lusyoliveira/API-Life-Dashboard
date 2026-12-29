@@ -74,6 +74,45 @@ export async function autenticar(req, res, next) {
   }
 }
 
+export async function autenticarOpcional(req, _res, next) {
+  try {
+    const { token } = extrairCredencialSessao(req);
+    if (!token) {
+      req.usuario = null;
+      req.sessao = null;
+      return next();
+    }
+
+    const tokenHash = hashSHA256(token);
+    const sessao = await SessaoUsuario.findOne({
+      where: {
+        tokenHash,
+        revogadaEm: null,
+        expiraEm: { [Op.gt]: new Date() }
+      }
+    });
+    if (!sessao) {
+      req.usuario = null;
+      req.sessao = null;
+      return next();
+    }
+
+    const usuario = await Usuario.findByPk(sessao.usuarioId);
+    if (!usuario || usuario.ativo === false) {
+      req.usuario = null;
+      req.sessao = null;
+      return next();
+    }
+
+    await sessao.update({ ultimoUso: new Date() });
+    req.usuario = usuario;
+    req.sessao = sessao;
+    return next();
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
 export function autorizarRole(...rolesPermitidas) {
   return (req, res, next) => {
     if (!req.usuario) {

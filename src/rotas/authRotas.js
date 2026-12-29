@@ -1,8 +1,8 @@
 import express from 'express';
 import AuthController from '../controllers/authController.js';
-import { autenticar, criarRateLimiter } from '../middlewares/authMiddleware.js';
+import { autenticar, autenticarOpcional, criarRateLimiter } from '../middlewares/authMiddleware.js';
 
-const rotas = express.Router();
+const routes = express.Router();
 
 const limitarLogin = criarRateLimiter({
   max: 15,
@@ -20,7 +20,7 @@ const limitarRecuperacao = criarRateLimiter({
   mensagem: 'Muitas solicitações de recuperação de senha. Aguarde 15 minutos.'
 });
 
-rotas
+routes
   // Rotas públicas
   .post('/auth/register', limitarCadastro, AuthController.cadastrar)
   .post('/auth/login', limitarLogin, AuthController.login)
@@ -29,7 +29,7 @@ rotas
   .post('/auth/reset-password', limitarRecuperacao, AuthController.redefinirSenha)
 
   // Rotas autenticadas (perfil, senha, foto, presença e segurança)
-  .get('/auth/me', autenticar, AuthController.meuPerfil)
+  .get('/auth/me', autenticarOpcional, AuthController.meuPerfil)
   .put('/auth/me', autenticar, AuthController.atualizarPerfil)
   .put('/auth/me/avatar', autenticar, AuthController.atualizarFoto)
   .delete('/auth/me/avatar', autenticar, AuthController.removerFoto)
@@ -41,4 +41,4 @@ rotas
   .get('/auth/security-logs', autenticar, AuthController.listarLogsSeguranca)
   .get('/usuarios/online', autenticar, AuthController.listarUsuariosOnline);
 
-export default rotas;
+export default routes;
