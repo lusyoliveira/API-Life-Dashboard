@@ -55,7 +55,7 @@ const Tarefa = sequelize.define("Tarefa", {
         type: DataTypes.INTEGER,
         allowNull: true,
         references: {
-            model: "GruposTarefas",
+            model: "grupos",
             key: "id"
         },
         onDelete: "SET NULL",

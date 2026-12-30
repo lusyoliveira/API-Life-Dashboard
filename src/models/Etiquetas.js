@@ -31,6 +31,16 @@ export function EtiquetaModel(instance) {
       tipo: {
         type: DataTypes.STRING,
         allowNull: true
+      },
+      cor: {
+        type: DataTypes.STRING(20),
+        allowNull: true,
+        defaultValue: "#1d52a8"
+      },
+      icone: {
+        type: DataTypes.STRING(50),
+        allowNull: true,
+        defaultValue: "bi-folder2"
       }
     },
     {

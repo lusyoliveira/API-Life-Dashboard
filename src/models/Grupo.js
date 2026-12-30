@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/dbConexao.js";
 
-const GruposTarefas = sequelize.define("GruposTarefas", {
+const Grupos = sequelize.define("Grupos", {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
@@ -24,10 +24,16 @@ const GruposTarefas = sequelize.define("GruposTarefas", {
     type: DataTypes.STRING(50),
     allowNull: true,
     defaultValue: "bi-folder2"
-  }
+  },
+  tipo: { type: DataTypes.STRING, allowNull: false,
+        validate: {
+        notNull: { msg: "Tipo é obrigatório" },
+        notEmpty: { msg: "Tipo não pode ser enviado em branco" } 
+        }
+    }
 }, {
-  tableName: "gruposTarefas",
+  tableName: "grupos",
   timestamps: false
 });
 
-export default GruposTarefas;
+export default Grupos;

@@ -16,7 +16,17 @@ const Categoria = sequelize.define("Categoria", {
         notNull: { msg: "Tipo é obrigatório" },
         notEmpty: { msg: "Tipo não pode ser enviado em branco" } 
         }
-    }
+    },
+  cor: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
+    defaultValue: "#1d52a8"
+  },
+  icone: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+    defaultValue: "bi-folder2"
+  }
 }, {
   tableName: "categorias",
   timestamps: false

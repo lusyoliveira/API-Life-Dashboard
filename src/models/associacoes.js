@@ -13,7 +13,8 @@ import ClimaCurrentUnits from "./ClimaCurrentUnits.js";
 import Diario from "./Diario.js";
 import Episodio from "./Episodio.js";
 import Etiquetas from "./Etiquetas.js";
-import GruposTarefas from "./GruposTarefas.js";
+import Feriado from "./Feriado.js"
+import Grupos from "./Grupo.js";
 import Status from "./Status.js";
 import Plataforma from "./Plataforma.js";
 import Tarefas from "./Tarefa.js";
@@ -40,8 +41,9 @@ import MedicamentoRegistro from "./MedicamentoRegistro.js";
 Agenda.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
 Agenda.belongsTo(Status, { foreignKey: "statusId", as: "Status" });
 Agenda.belongsTo(Tipo, { foreignKey: "tipoId", as: "Tipo" });
-Agenda.belongsToMany(Contatos, { through: "AgendaContatos", as: "Contatos", foreignKey: "agendaId", otherKey: "contatoId" });
-Contatos.belongsToMany(Agenda, { through: "AgendaContatos", as: "Agenda", foreignKey: "contatoId", otherKey: "agendaId" });
+Agenda.belongsToMany(Contatos, { through: "agendaContatos", as: "Contatos", foreignKey: "agendaId", otherKey: "contatoId" });
+Agenda.belongsTo(Grupos, { foreignKey: "grupoId", as: "Grupo" });
+Contatos.belongsToMany(Agenda, { through: "agendaContatos", as: "Agenda", foreignKey: "contatoId", otherKey: "agendaId" });
 Catalogo.belongsTo(Tipo, { foreignKey: "tipoId", as: "Tipo" });
 Catalogo.belongsTo(Status, { foreignKey: "statusId", as: "Status" });
 Catalogo.belongsTo(Plataforma, { foreignKey: "plataformaId", as: "Plataforma" });
@@ -71,8 +73,22 @@ Transacao.belongsTo(Conta, { foreignKey: "contaOrigemId", as: "ContaOrigem" });
 Transacao.belongsTo(Conta, { foreignKey: "contaDestinoId", as: "ContaDestino" });
 Transacao.belongsTo(Categoria, { foreignKey: "categoriaId", as: "Categoria" });
 Temporada.belongsTo(Catalogo, { foreignKey: "tituloId", as: "Catalogo" });
-Tarefas.belongsTo(GruposTarefas, { foreignKey: "grupoId", as: "GrupoTarefa" });
+Tarefas.belongsTo(Grupos, { foreignKey: "grupoId", as: "Grupo" });
 
+//HASMANY
+Area.hasMany(Curso, { foreignKey: "areaId" });
+Catalogo.hasMany(Temporada, { foreignKey: "tituloId", as: "listaTemporadas", onDelete: "CASCADE" });
+Categoria.hasMany(Agenda, { foreignKey: "categoriaId" });
+Categoria.hasMany(Transacao, { foreignKey: "categoriaId" });
+Conta.hasMany(Transacao, { foreignKey: "contaOrigemId", as: "ContaOrigem" });
+Conta.hasMany(Transacao, { foreignKey: "contaDestinoId", as: "ContaDestino" });
+Clima.hasOne(ClimaCurrent, { foreignKey: "climaId", as: "ClimaCurrent" });
+Clima.hasOne(ClimaCurrentUnits, { foreignKey: "climaId", as: "ClimaCurrentUnits" });
+Clima.hasMany(ClimaDaily, { foreignKey: "climaId", as: "ClimaDaily" });
+Clima.hasOne(ClimaDailyUnits, { foreignKey: "climaId", as: "ClimaDailyUnits" });
+Grupos.hasMany(Tarefas, { foreignKey: "grupoId", as: "Tarefas" });
+Grupos.hasMany(Agenda, { foreignKey: "grupoId", as: "Agenda" });
+Temporada.hasMany(Episodio, { foreignKey: "temporadaId", as: "listaEpisodios", onDelete: "CASCADE" });
 Tipo.hasMany(Agenda, { foreignKey: "tipoId" });
 Tipo.hasMany(Catalogo, { foreignKey: "tipoId" });
 Status.hasMany(Agenda, { foreignKey: "statusId" });
@@ -80,19 +96,6 @@ Status.hasMany(Catalogo, { foreignKey: "statusId" });
 Status.hasMany(Curso, { foreignKey: "statusId" });
 Plataforma.hasMany(Catalogo, { foreignKey: "plataformaId" });
 Plataforma.hasMany(Curso, { foreignKey: "plataformaId" });
-Area.hasMany(Curso, { foreignKey: "areaId" });
-Conta.hasMany(Transacao, { foreignKey: "contaOrigemId", as: "ContaOrigem" });
-Conta.hasMany(Transacao, { foreignKey: "contaDestinoId", as: "ContaDestino" });
-Categoria.hasMany(Agenda, { foreignKey: "categoriaId" });
-Categoria.hasMany(Transacao, { foreignKey: "categoriaId" });
-Clima.hasOne(ClimaCurrent, { foreignKey: "climaId", as: "ClimaCurrent" });
-Clima.hasOne(ClimaCurrentUnits, { foreignKey: "climaId", as: "ClimaCurrentUnits" });
-Clima.hasMany(ClimaDaily, { foreignKey: "climaId", as: "ClimaDaily" });
-Clima.hasOne(ClimaDailyUnits, { foreignKey: "climaId", as: "ClimaDailyUnits" });
-Catalogo.hasMany(Temporada, { foreignKey: "tituloId", as: "listaTemporadas", onDelete: "CASCADE" });
-Temporada.hasMany(Episodio, { foreignKey: "temporadaId", as: "listaEpisodios", onDelete: "CASCADE" });
-//Contatos.hasMany(Agenda, { foreignKey: "contatosIds", as: "Agenda" });
-GruposTarefas.hasMany(Tarefas, { foreignKey: "grupoId", as: "Tarefas" });
 
 // Relacionamentos de Autenticação e Segurança
 Usuario.hasMany(SessaoUsuario, { foreignKey: "usuarioId", as: "Sessoes", onDelete: "CASCADE" });
@@ -154,7 +157,8 @@ export {
   Diario,
   Etiquetas,
   Episodio,
-  GruposTarefas,
+  Feriado,
+  Grupos,
   Plataforma,
   Status,
   Tarefas,

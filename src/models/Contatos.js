@@ -78,7 +78,17 @@ const Contatos = sequelize.define("Contatos", {
   favorito: {
     type: DataTypes.BOOLEAN,
     allowNull: true
-  }
+  },
+  grupoId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+          model: "grupos",
+          key: "id"
+      },
+      onDelete: "SET NULL",
+      onUpdate: "CASCADE"
+  },
 }, {
   tableName: "contatos",
   timestamps: false

@@ -74,7 +74,17 @@ const Agenda = sequelize.define("Agenda", {
   local: {
     type: DataTypes.STRING,
     allowNull: true
-  }
+  },
+  grupoId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      references: {
+          model: "grupos",
+          key: "id"
+      },
+      onDelete: "SET NULL",
+      onUpdate: "CASCADE"
+  },
 }, {
   tableName: "agendas",
   timestamps: false
