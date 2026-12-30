@@ -49,7 +49,6 @@ export function defineRefeicaoModel(instance) {
       unidadeId: {
         type: DataTypes.INTEGER,
         allowNull: true,
-        field: "unidade_id",
         references: {
           model: "unidades",
           key: "id"

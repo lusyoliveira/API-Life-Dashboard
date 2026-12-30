@@ -76,7 +76,7 @@ class CuidadosPessoaisService {
     const inicio7 = somarDias(data, -6);
     const inicio14 = somarDias(data, -13);
 
-    const includeUnidade = [{ model: Unidades, as: "Unidade", required: false }];
+    const criarIncludeUnidade = () => [{ model: Unidades, as: "Unidade", required: false }];
     const [
       habitos,
       registrosHabito,
@@ -100,12 +100,12 @@ class CuidadosPessoaisService {
       }),
       Refeicao.findAll({
         where: { usuarioId, data },
-        include: includeUnidade,
+        include: criarIncludeUnidade(),
         order: [["tipoRefeicao", "ASC"], ["horario", "ASC"], ["id", "ASC"]]
       }),
       Refeicao.findAll({
         where: { usuarioId },
-        include: includeUnidade,
+        include: criarIncludeUnidade(),
         order: [["data", "DESC"], ["id", "DESC"]],
         limit: 100
       }),

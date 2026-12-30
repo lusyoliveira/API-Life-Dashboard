@@ -3,10 +3,11 @@ import FeriadoController from "../controllers/feriadoController.js";
 
 const rotas = express.Router();
 
-rotas.get("/Feriados", FeriadoController.listarTodosRegistros);
-rotas.get("/Feriados/:id", FeriadoController.listarRegistrosPorID);
-rotas.post("/Feriados", FeriadoController.cadastrarRegistro);
-rotas.put("/Feriados/:id", FeriadoController.atualizarRegistro);
-rotas.delete("/Feriados/:id", FeriadoController.excluirRegistro);
+rotas.get("/feriados", FeriadoController.listarTodosRegistros);
+rotas.get("/feriados/:id", FeriadoController.listarRegistrosPorID);
+rotas.post("/feriados", FeriadoController.cadastrarRegistro);
+rotas.put("/feriados/:id", FeriadoController.atualizarRegistro);
+rotas.put("/feriados/sincronizar", FeriadoController.obterFeriadoCalDays);
+rotas.delete("/feriados/:id", FeriadoController.excluirRegistro);
 
 export default rotas;

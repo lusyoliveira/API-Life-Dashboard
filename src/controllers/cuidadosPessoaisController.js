@@ -6,6 +6,12 @@ class CuidadosPessoaisController {
       const resumo = await cuidadosService.obterResumo(req.usuario.id, req.query.data);
       res.status(200).json(resumo);
     } catch (erro) {
+      console.error("[CuidadosPessoais] Erro em obterResumo:", {
+        nome: erro?.name,
+        mensagem: erro?.message,
+        banco: erro?.parent?.message || erro?.original?.message || null,
+        sql: erro?.sql || null
+      });
       next(erro);
     }
   };
