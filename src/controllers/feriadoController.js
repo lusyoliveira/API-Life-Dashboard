@@ -5,7 +5,7 @@ const feriado = new FeriadoService();
 
 class FeriadoController extends Controller {
     constructor() {
-        super(feriadoeriado);
+        super(feriado);
     }
 };
 

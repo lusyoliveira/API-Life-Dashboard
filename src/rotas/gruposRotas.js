@@ -3,10 +3,10 @@ import GrupoController from "../controllers/grupoController.js";
 
 const rotas = express.Router();
 
-rotas.get("/gruposTarefas", GrupoController.listarTodosRegistros);
-rotas.get("/gruposTarefas/:id", GrupoController.listarRegistrosPorID);
-rotas.post("/gruposTarefas", GrupoController.cadastrarRegistro);
-rotas.put("/gruposTarefas/:id", GrupoController.atualizarRegistro);
-rotas.delete("/gruposTarefas/:id", GrupoController.excluirRegistro);
+rotas.get("/grupos", GrupoController.listarTodosRegistros);
+rotas.get("/grupos/:id", GrupoController.listarRegistrosPorID);
+rotas.post("/grupos", GrupoController.cadastrarRegistro);
+rotas.put("/grupos/:id", GrupoController.atualizarRegistro);
+rotas.delete("/grupos/:id", GrupoController.excluirRegistro);
 
 export default rotas;

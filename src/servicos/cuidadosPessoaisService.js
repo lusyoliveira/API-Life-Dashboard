@@ -9,7 +9,8 @@ import {
   MonitoramentoPeso,
   CicloMenstrual,
   Medicamento,
-  MedicamentoRegistro
+  MedicamentoRegistro,
+  Unidades
 } from "../models/associacoes.js";
 
 const REFEICOES_VALIDAS = new Set(["cafe_manha", "almoco", "jantar"]);
@@ -75,32 +76,50 @@ class CuidadosPessoaisService {
     const inicio7 = somarDias(data, -6);
     const inicio14 = somarDias(data, -13);
 
+    const includeUnidade = [{ model: Unidades, as: "Unidade", required: false }];
     const [
       habitos,
       registrosHabito,
       refeicoesHoje,
+      todasRefeicoes,
       exerciciosHoje,
       exerciciosSemana,
+      todosExercicios,
       cronograma,
       sonoRecente,
+      todosSono,
       pesosRecentes,
       ciclos,
       medicamentos,
-      registrosMedHoje
+      registrosMedHoje,
+      todosRegistrosMed
     ] = await Promise.all([
       Habito.findAll({ where: { usuarioId, ativo: true }, order: [["id", "ASC"]] }),
       HabitoRegistro.findAll({
         where: { usuarioId, concluido: true, data: { [Op.gte]: somarDias(data, -60), [Op.lte]: data } }
       }),
-      Refeicao.findAll({ where: { usuarioId, data }, order: [["tipoRefeicao", "ASC"], ["horario", "ASC"], ["id", "ASC"]] }),
+      Refeicao.findAll({
+        where: { usuarioId, data },
+        include: includeUnidade,
+        order: [["tipoRefeicao", "ASC"], ["horario", "ASC"], ["id", "ASC"]]
+      }),
+      Refeicao.findAll({
+        where: { usuarioId },
+        include: includeUnidade,
+        order: [["data", "DESC"], ["id", "DESC"]],
+        limit: 100
+      }),
       Exercicio.findAll({ where: { usuarioId, data }, order: [["id", "DESC"]] }),
       Exercicio.findAll({ where: { usuarioId, data: { [Op.gte]: inicio7, [Op.lte]: data } }, order: [["data", "ASC"]] }),
+      Exercicio.findAll({ where: { usuarioId }, order: [["data", "DESC"], ["id", "DESC"]], limit: 50 }),
       CronogramaExercicio.findAll({ where: { usuarioId, ativo: true }, order: [["diaSemana", "ASC"], ["horario", "ASC"], ["id", "ASC"]] }),
       MonitoramentoSono.findAll({ where: { usuarioId, data: { [Op.gte]: inicio14, [Op.lte]: data } }, order: [["data", "ASC"]] }),
+      MonitoramentoSono.findAll({ where: { usuarioId }, order: [["data", "DESC"]], limit: 30 }),
       MonitoramentoPeso.findAll({ where: { usuarioId }, order: [["data", "DESC"], ["id", "DESC"]], limit: 20 }),
       CicloMenstrual.findAll({ where: { usuarioId }, order: [["dataInicio", "DESC"]] }),
       Medicamento.findAll({ where: { usuarioId }, order: [["ativo", "DESC"], ["nome", "ASC"]] }),
-      MedicamentoRegistro.findAll({ where: { usuarioId, data }, order: [["registradoEm", "DESC"]] })
+      MedicamentoRegistro.findAll({ where: { usuarioId, data }, order: [["registradoEm", "DESC"]] }),
+      MedicamentoRegistro.findAll({ where: { usuarioId }, order: [["data", "DESC"], ["registradoEm", "DESC"]], limit: 50 })
     ]);
 
     const habitosComStatus = habitos.map((habito) => {
@@ -139,22 +158,26 @@ class CuidadosPessoaisService {
       data,
       habitos: habitosComStatus,
       refeicoesHoje,
+      todasRefeicoes,
       caloriasPorRefeicao,
       totalCaloriasConsumidas,
       exerciciosHoje,
       exerciciosSemana,
+      todosExercicios,
       totalCaloriasGastas,
       saldoCalorico: totalCaloriasConsumidas - totalCaloriasGastas,
       totalMinutosExercicioDia,
       cronograma,
       sonoRecente,
+      todosSono,
       mediaSono,
       pesosRecentes: [...pesosRecentes].reverse(),
       ultimoPeso: pesosRecentes[0] || null,
       ciclos,
       previsaoCiclo,
       medicamentos,
-      registrosMedHoje
+      registrosMedHoje,
+      todosRegistrosMed
     };
   }
 
@@ -291,7 +314,11 @@ class CuidadosPessoaisService {
       if (inicio) where.data[Op.gte] = validarDataISO(inicio, "data inicial");
       if (fim) where.data[Op.lte] = validarDataISO(fim, "data final");
     }
-    return Refeicao.findAll({ where, order: [["data", "DESC"], ["tipoRefeicao", "ASC"], ["horario", "ASC"], ["id", "ASC"]] });
+    return Refeicao.findAll({
+      where,
+      include: [{ model: Unidades, as: "Unidade", required: false }],
+      order: [["data", "DESC"], ["tipoRefeicao", "ASC"], ["horario", "ASC"], ["id", "ASC"]]
+    });
   }
 
   async criarRefeicao(usuarioId, body) {
@@ -305,14 +332,33 @@ class CuidadosPessoaisService {
     if (!Number.isFinite(calorias) || calorias < 0) {
       throw criarErroHttp(400, "Informe uma quantidade válida de calorias.");
     }
-    return Refeicao.create({
+    const unidadeId =
+      body.unidadeId !== undefined && body.unidadeId !== null && body.unidadeId !== ""
+        ? Number(body.unidadeId)
+        : null;
+    if (unidadeId !== null && !Number.isFinite(unidadeId)) {
+      throw criarErroHttp(400, "Selecione uma unidade de medida válida.");
+    }
+    const quantidade =
+      body.quantidade !== undefined && body.quantidade !== null && body.quantidade !== ""
+        ? Number(body.quantidade)
+        : 1;
+    if (!Number.isFinite(quantidade) || quantidade < 0) {
+      throw criarErroHttp(400, "Informe uma quantidade válida.");
+    }
+    const criada = await Refeicao.create({
       usuarioId,
       data: validarDataISO(body.data || obterHojeISO()),
       tipoRefeicao,
       descricao: descricao.slice(0, 255),
       calorias: Math.round(calorias),
       horario: sanitizarHorario(body.horario),
+      unidadeId,
+      quantidade,
       observacao: body.observacao ? String(body.observacao).trim().slice(0, 400) : null
+    });
+    return Refeicao.findByPk(criada.id, {
+      include: [{ model: Unidades, as: "Unidade", required: false }]
     });
   }
 
@@ -336,9 +382,26 @@ class CuidadosPessoaisService {
       payload.calorias = Math.round(kcal);
     }
     if (body.horario !== undefined) payload.horario = sanitizarHorario(body.horario);
+    if (body.unidadeId !== undefined) {
+      const unidadeId =
+        body.unidadeId === "" || body.unidadeId === null ? null : Number(body.unidadeId);
+      if (unidadeId !== null && !Number.isFinite(unidadeId)) {
+        throw criarErroHttp(400, "Selecione uma unidade de medida válida.");
+      }
+      payload.unidadeId = unidadeId;
+    }
+    if (body.quantidade !== undefined) {
+      const quantidade = Number(body.quantidade);
+      if (!Number.isFinite(quantidade) || quantidade < 0) {
+        throw criarErroHttp(400, "Informe uma quantidade válida.");
+      }
+      payload.quantidade = quantidade;
+    }
     if (body.observacao !== undefined) payload.observacao = body.observacao ? String(body.observacao).trim().slice(0, 400) : null;
     await item.update(payload);
-    return item;
+    return Refeicao.findByPk(item.id, {
+      include: [{ model: Unidades, as: "Unidade", required: false }]
+    });
   }
 
   async excluirRefeicao(usuarioId, id) {

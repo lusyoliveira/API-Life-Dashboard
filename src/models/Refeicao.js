@@ -48,17 +48,19 @@ export function defineRefeicaoModel(instance) {
       },
       unidadeId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
+        field: "unidade_id",
         references: {
-          model: "unidade",
+          model: "unidades",
           key: "id"
         }
       },
       quantidade: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.DECIMAL(10, 3),
         allowNull: false,
+        defaultValue: 1,
         validate: {
-          min: { args: [0], msg: "As calorias não podem ser negativas." }
+          min: { args: [0], msg: "A quantidade não pode ser negativa." }
         }
       },
       observacao: {
