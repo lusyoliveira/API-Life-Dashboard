@@ -23,6 +23,14 @@ rotas
   .put("/cuidados-pessoais/refeicoes/:id", CuidadosPessoaisController.atualizarRefeicao)
   .delete("/cuidados-pessoais/refeicoes/:id", CuidadosPessoaisController.excluirRefeicao)
 
+  // Refeições padrões (templates reutilizáveis)
+  .get("/cuidados-pessoais/refeicoes-padrao", CuidadosPessoaisController.listarRefeicoesPadrao)
+  .post("/cuidados-pessoais/refeicoes-padrao", CuidadosPessoaisController.criarRefeicaoPadrao)
+  .put("/cuidados-pessoais/refeicoes-padrao/:id", CuidadosPessoaisController.atualizarRefeicaoPadrao)
+  .patch("/cuidados-pessoais/refeicoes-padrao/:id", CuidadosPessoaisController.atualizarRefeicaoPadrao)
+  .delete("/cuidados-pessoais/refeicoes-padrao/:id", CuidadosPessoaisController.excluirRefeicaoPadrao)
+  .post("/cuidados-pessoais/refeicoes-padrao/:id/aplicar", CuidadosPessoaisController.aplicarRefeicaoPadrao)
+
   // Exercícios
   .get("/cuidados-pessoais/exercicios", CuidadosPessoaisController.listarExercicios)
   .post("/cuidados-pessoais/exercicios", CuidadosPessoaisController.criarExercicio)
@@ -44,6 +52,15 @@ rotas
   .get("/cuidados-pessoais/peso", CuidadosPessoaisController.listarPeso)
   .post("/cuidados-pessoais/peso", CuidadosPessoaisController.criarPeso)
   .delete("/cuidados-pessoais/peso/:id", CuidadosPessoaisController.excluirPeso)
+
+  // Passos e energia diária
+  .get("/cuidados-pessoais/passos", CuidadosPessoaisController.listarPassos)
+  .post("/cuidados-pessoais/passos", CuidadosPessoaisController.salvarPassos)
+  .delete("/cuidados-pessoais/passos/:id", CuidadosPessoaisController.excluirPassos)
+
+  // Importação de dados de saúde (Apple Saúde e futuras integrações)
+  .get("/cuidados-pessoais/importacao/chaves", CuidadosPessoaisController.obterChavesImportacao)
+  .post("/cuidados-pessoais/importacao", CuidadosPessoaisController.importarDadosSaude)
 
   // Menstruação
   .get("/cuidados-pessoais/ciclos", CuidadosPessoaisController.listarCiclos)

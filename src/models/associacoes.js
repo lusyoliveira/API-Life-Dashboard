@@ -28,10 +28,12 @@ import Configuracao from "./Configuracao.js";
 import Habito from "./Habito.js";
 import HabitoRegistro from "./HabitoRegistro.js";
 import Refeicao from "./Refeicao.js";
+import RefeicaoPadrao from "./refeicaoPadraoModel.js";
 import Exercicio from "./Exercicio.js";
 import CronogramaExercicio from "./CronogramaExercicio.js";
 import MonitoramentoSono from "./MonitoramentoSono.js";
 import MonitoramentoPeso from "./MonitoramentoPeso.js";
+import MonitoramentoPassos from "./MonitoramentoPassos.js"
 import CicloMenstrual from "./CicloMenstrual.js";
 import Medicamento from "./Medicamento.js";
 import MedicamentoRegistro from "./MedicamentoRegistro.js";
@@ -117,6 +119,11 @@ Habito.hasMany(HabitoRegistro, { foreignKey: "habitoId", as: "Registros", onDele
 HabitoRegistro.belongsTo(Habito, { foreignKey: "habitoId", as: "Habito" });
 HabitoRegistro.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
 
+Usuario.hasMany(RefeicaoPadrao, { foreignKey: "usuarioId", as: "RefeicaoPadrao", onDelete: "CASCADE" });
+RefeicaoPadrao.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+RefeicaoPadrao.belongsTo(Unidades, { foreignKey: "unidadeId", as: "Unidade" });
+Unidades.hasMany(RefeicaoPadrao, { foreignKey: "unidadeId", as: "RefeicaoPadrao" });
+
 Usuario.hasMany(Refeicao, { foreignKey: "usuarioId", as: "Refeicoes", onDelete: "CASCADE" });
 Refeicao.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
 Refeicao.belongsTo(Unidades, { foreignKey: "unidadeId", as: "Unidade" });
@@ -133,6 +140,9 @@ MonitoramentoSono.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" })
 
 Usuario.hasMany(MonitoramentoPeso, { foreignKey: "usuarioId", as: "RegistrosPeso", onDelete: "CASCADE" });
 MonitoramentoPeso.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
+
+Usuario.hasMany(MonitoramentoPassos, { foreignKey: "usuarioId", as: "RegistrosPasso", onDelete: "CASCADE" });
+MonitoramentoPassos.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
 
 Usuario.hasMany(CicloMenstrual, { foreignKey: "usuarioId", as: "CiclosMenstruais", onDelete: "CASCADE" });
 CicloMenstrual.belongsTo(Usuario, { foreignKey: "usuarioId", as: "Usuario" });
@@ -174,10 +184,12 @@ export {
   Habito,
   HabitoRegistro,
   Refeicao,
+  RefeicaoPadrao,
   Exercicio,
   CronogramaExercicio,
   MonitoramentoSono,
   MonitoramentoPeso,
+  MonitoramentoPassos,
   CicloMenstrual,
   Medicamento,
   MedicamentoRegistro,

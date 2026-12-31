@@ -94,6 +94,48 @@ class CuidadosPessoaisController {
     }
   };
 
+  // Refeições padrões
+  listarRefeicoesPadrao = async (req, res, next) => {
+    try {
+      res.status(200).json(await cuidadosService.listarRefeicoesPadrao(req.usuario.id, req.query));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  criarRefeicaoPadrao = async (req, res, next) => {
+    try {
+      res.status(201).json(await cuidadosService.criarRefeicaoPadrao(req.usuario.id, req.body));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  atualizarRefeicaoPadrao = async (req, res, next) => {
+    try {
+      res.status(200).json(await cuidadosService.atualizarRefeicaoPadrao(req.usuario.id, req.params.id, req.body));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  excluirRefeicaoPadrao = async (req, res, next) => {
+    try {
+      await cuidadosService.excluirRefeicaoPadrao(req.usuario.id, req.params.id);
+      res.status(204).end();
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  aplicarRefeicaoPadrao = async (req, res, next) => {
+    try {
+      res.status(201).json(await cuidadosService.aplicarRefeicaoPadrao(req.usuario.id, req.params.id, req.body));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
   // Exercícios
   listarExercicios = async (req, res, next) => {
     try {
@@ -209,6 +251,49 @@ class CuidadosPessoaisController {
     try {
       await cuidadosService.excluirPeso(req.usuario.id, req.params.id);
       res.status(204).end();
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  // Passos e energia diária
+  listarPassos = async (req, res, next) => {
+    try {
+      res.status(200).json(await cuidadosService.listarPassos(req.usuario.id, req.query));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  salvarPassos = async (req, res, next) => {
+    try {
+      res.status(200).json(await cuidadosService.salvarPassos(req.usuario.id, req.body));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  excluirPassos = async (req, res, next) => {
+    try {
+      await cuidadosService.excluirPassos(req.usuario.id, req.params.id);
+      res.status(204).end();
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  // Importação de dados de saúde
+  obterChavesImportacao = async (req, res, next) => {
+    try {
+      res.status(200).json(await cuidadosService.obterChavesImportacao(req.usuario.id, req.query));
+    } catch (erro) {
+      next(erro);
+    }
+  };
+
+  importarDadosSaude = async (req, res, next) => {
+    try {
+      res.status(200).json(await cuidadosService.importarDadosSaude(req.usuario.id, req.body));
     } catch (erro) {
       next(erro);
     }

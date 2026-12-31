@@ -3,10 +3,12 @@ import {
   Habito,
   HabitoRegistro,
   Refeicao,
+  RefeicaoPadrao,
   Exercicio,
   CronogramaExercicio,
   MonitoramentoSono,
   MonitoramentoPeso,
+  MonitoramentoPassos,
   CicloMenstrual,
   Medicamento,
   MedicamentoRegistro,
@@ -55,6 +57,23 @@ function obterHojeISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function normalizarTextoChave(texto) {
+  return String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function gerarChaveNaturalExercicio(item) {
+  return `${String(item.data || "").slice(0, 10)}|${normalizarTextoChave(item.atividade)}|${Math.round(Number(item.duracaoMinutos) || 0)}|${Math.round(Number(item.caloriasGastas) || 0)}`;
+}
+
+function gerarChaveNaturalPeso(item) {
+  return `${String(item.data || "").slice(0, 10)}|${Number(item.pesoKg ?? item.peso ?? 0).toFixed(2)}`;
+}
+
 function calcularSequenciaHabito(datasConcluidas, dataReferencia) {
   const conjunto = new Set(datasConcluidas);
   let atual = conjunto.has(dataReferencia)
@@ -82,6 +101,7 @@ class CuidadosPessoaisService {
       registrosHabito,
       refeicoesHoje,
       todasRefeicoes,
+      refeicoesPadrao,
       exerciciosHoje,
       exerciciosSemana,
       todosExercicios,
@@ -89,6 +109,9 @@ class CuidadosPessoaisService {
       sonoRecente,
       todosSono,
       pesosRecentes,
+      passosHoje,
+      passosRecentes,
+      todosPassos,
       ciclos,
       medicamentos,
       registrosMedHoje,
@@ -109,6 +132,11 @@ class CuidadosPessoaisService {
         order: [["data", "DESC"], ["id", "DESC"]],
         limit: 100
       }),
+      RefeicaoPadrao.findAll({
+        where: { usuarioId, ativo: true },
+        include: criarIncludeUnidade(),
+        order: [["tipoRefeicao", "ASC"], ["descricao", "ASC"]]
+      }),
       Exercicio.findAll({ where: { usuarioId, data }, order: [["id", "DESC"]] }),
       Exercicio.findAll({ where: { usuarioId, data: { [Op.gte]: inicio7, [Op.lte]: data } }, order: [["data", "ASC"]] }),
       Exercicio.findAll({ where: { usuarioId }, order: [["data", "DESC"], ["id", "DESC"]], limit: 50 }),
@@ -116,6 +144,9 @@ class CuidadosPessoaisService {
       MonitoramentoSono.findAll({ where: { usuarioId, data: { [Op.gte]: inicio14, [Op.lte]: data } }, order: [["data", "ASC"]] }),
       MonitoramentoSono.findAll({ where: { usuarioId }, order: [["data", "DESC"]], limit: 30 }),
       MonitoramentoPeso.findAll({ where: { usuarioId }, order: [["data", "DESC"], ["id", "DESC"]], limit: 20 }),
+      MonitoramentoPassos.findOne({ where: { usuarioId, data } }),
+      MonitoramentoPassos.findAll({ where: { usuarioId, data: { [Op.gte]: inicio14, [Op.lte]: data } }, order: [["data", "ASC"]] }),
+      MonitoramentoPassos.findAll({ where: { usuarioId }, order: [["data", "DESC"]], limit: 30 }),
       CicloMenstrual.findAll({ where: { usuarioId }, order: [["dataInicio", "DESC"]] }),
       Medicamento.findAll({ where: { usuarioId }, order: [["ativo", "DESC"], ["nome", "ASC"]] }),
       MedicamentoRegistro.findAll({ where: { usuarioId, data }, order: [["registradoEm", "DESC"]] }),
@@ -159,6 +190,7 @@ class CuidadosPessoaisService {
       habitos: habitosComStatus,
       refeicoesHoje,
       todasRefeicoes,
+      refeicoesPadrao,
       caloriasPorRefeicao,
       totalCaloriasConsumidas,
       exerciciosHoje,
@@ -173,6 +205,9 @@ class CuidadosPessoaisService {
       mediaSono,
       pesosRecentes: [...pesosRecentes].reverse(),
       ultimoPeso: pesosRecentes[0] || null,
+      passosHoje: passosHoje || null,
+      passosRecentes,
+      todosPassos,
       ciclos,
       previsaoCiclo,
       medicamentos,
@@ -410,6 +445,135 @@ class CuidadosPessoaisService {
     await item.destroy();
   }
 
+  // ---------------- REFEIÇÕES PADRÕES ----------------
+  async listarRefeicoesPadrao(usuarioId, { tipoRefeicao, incluirInativas = false } = {}) {
+    const where = { usuarioId };
+    if (!incluirInativas || String(incluirInativas) === "false") {
+      where.ativo = true;
+    }
+    if (tipoRefeicao) {
+      if (!REFEICOES_VALIDAS.has(tipoRefeicao)) {
+        throw criarErroHttp(400, "Tipo de refeição inválido.");
+      }
+      where.tipoRefeicao = tipoRefeicao;
+    }
+    return RefeicaoPadrao.findAll({
+      where,
+      include: [{ model: Unidades, as: "Unidade", required: false }],
+      order: [["tipoRefeicao", "ASC"], ["descricao", "ASC"], ["id", "ASC"]]
+    });
+  }
+
+  async criarRefeicaoPadrao(usuarioId, body) {
+    const tipoRefeicao = String(body.tipoRefeicao || "").trim();
+    if (!REFEICOES_VALIDAS.has(tipoRefeicao)) {
+      throw criarErroHttp(400, "Selecione uma refeição válida (café da manhã, almoço ou jantar).");
+    }
+    const descricao = String(body.descricao || "").trim();
+    if (!descricao) throw criarErroHttp(400, "Informe a descrição da refeição padrão.");
+    const calorias = Number(body.calorias);
+    if (!Number.isFinite(calorias) || calorias < 0) {
+      throw criarErroHttp(400, "Informe uma quantidade válida de calorias.");
+    }
+    const unidadeId =
+      body.unidadeId !== undefined && body.unidadeId !== null && body.unidadeId !== ""
+        ? Number(body.unidadeId)
+        : null;
+    if (unidadeId !== null && !Number.isFinite(unidadeId)) {
+      throw criarErroHttp(400, "Selecione uma unidade de medida válida.");
+    }
+    const quantidade =
+      body.quantidade !== undefined && body.quantidade !== null && body.quantidade !== ""
+        ? Number(body.quantidade)
+        : 1;
+    if (!Number.isFinite(quantidade) || quantidade < 0) {
+      throw criarErroHttp(400, "Informe uma quantidade válida.");
+    }
+
+    const criada = await RefeicaoPadrao.create({
+      usuarioId,
+      tipoRefeicao,
+      descricao: descricao.slice(0, 255),
+      calorias: Math.round(calorias),
+      horario: sanitizarHorario(body.horario),
+      unidadeId,
+      quantidade,
+      observacao: body.observacao ? String(body.observacao).trim().slice(0, 400) : null,
+      ativo: body.ativo !== undefined ? Boolean(body.ativo) : true
+    });
+
+    return RefeicaoPadrao.findByPk(criada.id, {
+      include: [{ model: Unidades, as: "Unidade", required: false }]
+    });
+  }
+
+  async atualizarRefeicaoPadrao(usuarioId, id, body) {
+    const item = await RefeicaoPadrao.findOne({ where: { id, usuarioId } });
+    if (!item) throw criarErroHttp(404, "Refeição padrão não encontrada.");
+    const payload = {};
+    if (body.tipoRefeicao !== undefined) {
+      if (!REFEICOES_VALIDAS.has(body.tipoRefeicao)) throw criarErroHttp(400, "Tipo de refeição inválido.");
+      payload.tipoRefeicao = body.tipoRefeicao;
+    }
+    if (body.descricao !== undefined) {
+      const desc = String(body.descricao).trim();
+      if (!desc) throw criarErroHttp(400, "A descrição é obrigatória.");
+      payload.descricao = desc.slice(0, 255);
+    }
+    if (body.calorias !== undefined) {
+      const kcal = Number(body.calorias);
+      if (!Number.isFinite(kcal) || kcal < 0) throw criarErroHttp(400, "Calorias inválidas.");
+      payload.calorias = Math.round(kcal);
+    }
+    if (body.horario !== undefined) payload.horario = sanitizarHorario(body.horario);
+    if (body.unidadeId !== undefined) {
+      const unidadeId =
+        body.unidadeId === "" || body.unidadeId === null ? null : Number(body.unidadeId);
+      if (unidadeId !== null && !Number.isFinite(unidadeId)) {
+        throw criarErroHttp(400, "Selecione uma unidade de medida válida.");
+      }
+      payload.unidadeId = unidadeId;
+    }
+    if (body.quantidade !== undefined) {
+      const quantidade = Number(body.quantidade);
+      if (!Number.isFinite(quantidade) || quantidade < 0) {
+        throw criarErroHttp(400, "Informe uma quantidade válida.");
+      }
+      payload.quantidade = quantidade;
+    }
+    if (body.observacao !== undefined) {
+      payload.observacao = body.observacao ? String(body.observacao).trim().slice(0, 400) : null;
+    }
+    if (body.ativo !== undefined) payload.ativo = Boolean(body.ativo);
+
+    await item.update(payload);
+    return RefeicaoPadrao.findByPk(item.id, {
+      include: [{ model: Unidades, as: "Unidade", required: false }]
+    });
+  }
+
+  async excluirRefeicaoPadrao(usuarioId, id) {
+    const item = await RefeicaoPadrao.findOne({ where: { id, usuarioId } });
+    if (!item) throw criarErroHttp(404, "Refeição padrão não encontrada.");
+    await item.destroy();
+  }
+
+  async aplicarRefeicaoPadrao(usuarioId, id, body = {}) {
+    const padrao = await RefeicaoPadrao.findOne({ where: { id, usuarioId } });
+    if (!padrao) throw criarErroHttp(404, "Refeição padrão não encontrada.");
+
+    return this.criarRefeicao(usuarioId, {
+      data: body.data || obterHojeISO(),
+      tipoRefeicao: body.tipoRefeicao || padrao.tipoRefeicao,
+      descricao: body.descricao !== undefined ? body.descricao : padrao.descricao,
+      calorias: body.calorias !== undefined ? body.calorias : padrao.calorias,
+      horario: body.horario !== undefined ? body.horario : padrao.horario,
+      unidadeId: body.unidadeId !== undefined ? body.unidadeId : padrao.unidadeId,
+      quantidade: body.quantidade !== undefined ? body.quantidade : padrao.quantidade,
+      observacao: body.observacao !== undefined ? body.observacao : padrao.observacao
+    });
+  }
+
   // ---------------- EXERCÍCIOS ----------------
   async listarExercicios(usuarioId, { data, inicio, fim } = {}) {
     const where = { usuarioId };
@@ -586,6 +750,322 @@ class CuidadosPessoaisService {
     const item = await MonitoramentoPeso.findOne({ where: { id, usuarioId } });
     if (!item) throw criarErroHttp(404, "Registro de peso não encontrado.");
     await item.destroy();
+  }
+
+  // ---------------- PASSOS E ENERGIA DIÁRIA ----------------
+  async listarPassos(usuarioId, { inicio, fim, limite = 60 } = {}) {
+    const where = { usuarioId };
+    if (inicio || fim) {
+      where.data = {};
+      if (inicio) where.data[Op.gte] = validarDataISO(inicio, "data inicial");
+      if (fim) where.data[Op.lte] = validarDataISO(fim, "data final");
+    }
+    return MonitoramentoPassos.findAll({
+      where,
+      order: [["data", "DESC"]],
+      limit: Math.min(366, Math.max(1, Number(limite) || 60))
+    });
+  }
+
+  async salvarPassos(usuarioId, body) {
+    const data = validarDataISO(body.data || obterHojeISO());
+    const payload = {
+      passos: Math.max(0, Math.round(Number(body.passos) || 0)),
+      caloriasAtivas: Math.max(0, Math.round(Number(body.caloriasAtivas) || 0)),
+      caloriasBasais: Math.max(0, Math.round(Number(body.caloriasBasais) || 0)),
+      distanciaKm: Math.max(0, Number((Number(body.distanciaKm) || 0).toFixed(2))),
+      origem: String(body.origem || "manual").trim().slice(0, 40),
+      chaveImportacao: body.chaveImportacao ? String(body.chaveImportacao).trim().slice(0, 180) : null,
+      observacao: body.observacao ? String(body.observacao).trim().slice(0, 400) : null
+    };
+    const existente = await MonitoramentoPassos.findOne({ where: { usuarioId, data } });
+    if (existente) {
+      await existente.update(payload);
+      return existente;
+    }
+    return MonitoramentoPassos.create({ usuarioId, data, ...payload });
+  }
+
+  async excluirPassos(usuarioId, id) {
+    const item = await MonitoramentoPassos.findOne({ where: { id, usuarioId } });
+    if (!item) throw criarErroHttp(404, "Registro de passos não encontrado.");
+    await item.destroy();
+  }
+
+  // ---------------- IMPORTAÇÃO DE DADOS DE SAÚDE ----------------
+  async obterChavesImportacao(usuarioId, { inicio, fim } = {}) {
+    const filtroData = {};
+    if (inicio) filtroData[Op.gte] = validarDataISO(inicio, "data inicial");
+    if (fim) filtroData[Op.lte] = validarDataISO(fim, "data final");
+    const temFiltro = Boolean(inicio || fim);
+    const whereBase = temFiltro ? { usuarioId, data: filtroData } : { usuarioId };
+
+    const [exercicios, pesos, sonos, passos] = await Promise.all([
+      Exercicio.findAll({
+        where: whereBase,
+        attributes: ["data", "atividade", "categoria", "duracaoMinutos", "caloriasGastas", "chaveImportacao"]
+      }),
+      MonitoramentoPeso.findAll({
+        where: whereBase,
+        attributes: ["data", "pesoKg", "chaveImportacao"]
+      }),
+      MonitoramentoSono.findAll({
+        where: whereBase,
+        attributes: ["data"]
+      }),
+      MonitoramentoPassos.findAll({
+        where: whereBase,
+        attributes: ["data"]
+      })
+    ]);
+
+    return {
+      exerciciosChaves: exercicios.map((e) => e.chaveImportacao).filter(Boolean),
+      exerciciosNaturais: exercicios.map((e) => gerarChaveNaturalExercicio(e)),
+      smartwatchDatas: exercicios
+        .filter((e) => String(e.categoria || "").trim().toLowerCase() === "smartwatch")
+        .map((e) => e.data),
+      pesoChaves: pesos.map((p) => p.chaveImportacao).filter(Boolean),
+      pesoNaturais: pesos.map((p) => gerarChaveNaturalPeso(p)),
+      sonoDatas: sonos.map((s) => s.data),
+      passosDatas: passos.map((p) => p.data)
+    };
+  }
+
+  async importarDadosSaude(usuarioId, body = {}) {
+    const origem = String(body.origem || "apple_health").trim().slice(0, 40);
+    const opcoes = body.opcoes && typeof body.opcoes === "object" ? body.opcoes : {};
+    const juntarPassosComCalorias = opcoes.juntarPassosComCalorias !== false;
+    const descontarTreinosDasCaloriasAtivas = opcoes.descontarTreinosDasCaloriasAtivas !== false;
+    const atualizarDiasExistentes = Boolean(opcoes.atualizarDiasExistentes);
+
+    const listaExercicios = Array.isArray(body.exercicios) ? body.exercicios : [];
+    const listaPeso = Array.isArray(body.peso) ? body.peso : [];
+    const listaSono = Array.isArray(body.sono) ? body.sono : [];
+    const listaPassos = Array.isArray(body.passos) ? body.passos : [];
+
+    // Calcula janela mínima/máxima das datas recebidas para consultar apenas o necessário
+    const todasDatas = [
+      ...listaExercicios.map((x) => x?.data),
+      ...listaPeso.map((x) => x?.data),
+      ...listaSono.map((x) => x?.data),
+      ...listaPassos.map((x) => x?.data)
+    ]
+      .map((d) => String(d || "").slice(0, 10))
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+      .sort();
+
+    const inicio = todasDatas[0] || null;
+    const fim = todasDatas[todasDatas.length - 1] || null;
+    const existentes = await this.obterChavesImportacao(usuarioId, { inicio, fim });
+
+    const exChaves = new Set(existentes.exerciciosChaves);
+    const exNaturais = new Set(existentes.exerciciosNaturais);
+    const pesoChaves = new Set(existentes.pesoChaves);
+    const pesoNaturais = new Set(existentes.pesoNaturais);
+    const sonoDatas = new Set(existentes.sonoDatas);
+    const passosDatas = new Set(existentes.passosDatas);
+
+    const importados = { exercicios: 0, peso: 0, sono: 0, passos: 0, smartwatch: 0 };
+    const ignorados = { exercicios: 0, peso: 0, sono: 0, passos: 0 };
+    const erros = [];
+
+    // 1. Exercícios (Workouts)
+    const caloriasTreinosPorDia = new Map();
+    for (const raw of listaExercicios) {
+      try {
+        const data = validarDataISO(raw.data);
+        const atividade = String(raw.atividade || "").trim().slice(0, 150);
+        if (!atividade) continue;
+        const duracaoMinutos = Math.max(1, Math.round(Number(raw.duracaoMinutos) || 1));
+        const caloriasGastas = Math.max(0, Math.round(Number(raw.caloriasGastas) || 0));
+        const chaveImportacao = raw.chaveImportacao ? String(raw.chaveImportacao).trim().slice(0, 180) : null;
+        const chaveNatural = gerarChaveNaturalExercicio({ data, atividade, duracaoMinutos, caloriasGastas });
+
+        caloriasTreinosPorDia.set(data, (caloriasTreinosPorDia.get(data) || 0) + caloriasGastas);
+
+        if ((chaveImportacao && exChaves.has(chaveImportacao)) || exNaturais.has(chaveNatural)) {
+          ignorados.exercicios++;
+          continue;
+        }
+
+        const intensidade = INTENSIDADES_VALIDAS.has(raw.intensidade) ? raw.intensidade : "moderada";
+        await Exercicio.create({
+          usuarioId,
+          data,
+          atividade,
+          categoria: String(raw.categoria || "Cardio").trim().slice(0, 60),
+          duracaoMinutos,
+          caloriasGastas,
+          intensidade,
+          origem: String(raw.origem || origem).slice(0, 40),
+          chaveImportacao,
+          observacao: raw.observacao ? String(raw.observacao).trim().slice(0, 400) : null
+        });
+
+        if (chaveImportacao) exChaves.add(chaveImportacao);
+        exNaturais.add(chaveNatural);
+        importados.exercicios++;
+      } catch (err) {
+        erros.push(`Exercício (${raw?.data || "?"}): ${err.message}`);
+      }
+    }
+
+    // 2. Peso
+    for (const raw of listaPeso) {
+      try {
+        const data = validarDataISO(raw.data);
+        const pesoKg = Number(Number(raw.pesoKg ?? raw.peso).toFixed(2));
+        if (!Number.isFinite(pesoKg) || pesoKg < 1 || pesoKg > 500) continue;
+        const chaveImportacao = raw.chaveImportacao ? String(raw.chaveImportacao).trim().slice(0, 180) : null;
+        const chaveNatural = gerarChaveNaturalPeso({ data, pesoKg });
+
+        if ((chaveImportacao && pesoChaves.has(chaveImportacao)) || pesoNaturais.has(chaveNatural)) {
+          ignorados.peso++;
+          continue;
+        }
+
+        await MonitoramentoPeso.create({
+          usuarioId,
+          data,
+          pesoKg,
+          origem: String(raw.origem || origem).slice(0, 40),
+          chaveImportacao,
+          observacao: raw.observacao ? String(raw.observacao).trim().slice(0, 300) : null
+        });
+
+        if (chaveImportacao) pesoChaves.add(chaveImportacao);
+        pesoNaturais.add(chaveNatural);
+        importados.peso++;
+      } catch (err) {
+        erros.push(`Peso (${raw?.data || "?"}): ${err.message}`);
+      }
+    }
+
+    // 3. Sono (1 registro por data)
+    for (const raw of listaSono) {
+      try {
+        const data = validarDataISO(raw.data);
+        const horasDormidas = Number(raw.horasDormidas);
+        if (!Number.isFinite(horasDormidas) || horasDormidas < 0 || horasDormidas > 24) continue;
+
+        if (sonoDatas.has(data) && !atualizarDiasExistentes) {
+          ignorados.sono++;
+          continue;
+        }
+
+        const payload = {
+          horaDormir: sanitizarHorario(raw.horaDormir),
+          horaAcordar: sanitizarHorario(raw.horaAcordar),
+          horasDormidas: Number(horasDormidas.toFixed(2)),
+          qualidade: QUALIDADES_SONO.has(raw.qualidade) ? raw.qualidade : "bom",
+          origem: String(raw.origem || origem).slice(0, 40),
+          chaveImportacao: raw.chaveImportacao ? String(raw.chaveImportacao).trim().slice(0, 180) : null,
+          observacao: raw.observacao ? String(raw.observacao).trim().slice(0, 400) : null
+        };
+
+        const existente = await MonitoramentoSono.findOne({ where: { usuarioId, data } });
+        if (existente) {
+          await existente.update(payload);
+        } else {
+          await MonitoramentoSono.create({ usuarioId, data, ...payload });
+        }
+        sonoDatas.add(data);
+        importados.sono++;
+      } catch (err) {
+        erros.push(`Sono (${raw?.data || "?"}): ${err.message}`);
+      }
+    }
+
+    // 4. Passos + calorias gastas no dia-a-dia
+    for (const raw of listaPassos) {
+      try {
+        const data = validarDataISO(raw.data);
+        if (passosDatas.has(data) && !atualizarDiasExistentes) {
+          ignorados.passos++;
+          continue;
+        }
+
+        const passos = Math.max(0, Math.round(Number(raw.passos) || 0));
+        const caloriasAtivas = Math.max(0, Math.round(Number(raw.caloriasAtivas) || 0));
+        const caloriasBasais = Math.max(0, Math.round(Number(raw.caloriasBasais) || 0));
+        const distanciaKm = Math.max(0, Number((Number(raw.distanciaKm) || 0).toFixed(2)));
+        const chaveImportacao = raw.chaveImportacao ? String(raw.chaveImportacao).trim().slice(0, 180) : null;
+
+        const payloadPassos = {
+          passos,
+          caloriasAtivas,
+          caloriasBasais,
+          distanciaKm,
+          origem: String(raw.origem || origem).slice(0, 40),
+          chaveImportacao,
+          observacao: raw.observacao ? String(raw.observacao).trim().slice(0, 400) : null
+        };
+
+        const existentePassos = await MonitoramentoPassos.findOne({ where: { usuarioId, data } });
+        if (existentePassos) {
+          await existentePassos.update(payloadPassos);
+        } else {
+          await MonitoramentoPassos.create({ usuarioId, data, ...payloadPassos });
+        }
+        passosDatas.add(data);
+        importados.passos++;
+
+        if (juntarPassosComCalorias && caloriasAtivas > 0) {
+          const calTreinos = caloriasTreinosPorDia.get(data) || 0;
+          const kcalDiaDia = raw.caloriasDiaDia !== undefined
+            ? Math.max(0, Math.round(Number(raw.caloriasDiaDia) || 0))
+            : (descontarTreinosDasCaloriasAtivas ? Math.max(0, caloriasAtivas - calTreinos) : caloriasAtivas);
+
+          const swExistente = await Exercicio.findOne({
+            where: { usuarioId, data, categoria: "Smartwatch" }
+          });
+
+          const obsPartes = [];
+          if (passos > 0) obsPartes.push(`Passos: ${passos.toLocaleString("pt-BR")}`);
+          if (distanciaKm > 0) obsPartes.push(`${distanciaKm.toFixed(2).replace(".", ",")} km`);
+          if (descontarTreinosDasCaloriasAtivas && calTreinos > 0) {
+            obsPartes.push(`Ativa total: ${caloriasAtivas} kcal − treinos: ${calTreinos} kcal`);
+          }
+          obsPartes.push(`Origem: ${origem === "apple_health" ? "Apple Saúde" : origem}`);
+
+          const payloadSw = {
+            atividade: "Gasto diário (Smartwatch)",
+            categoria: "Smartwatch",
+            duracaoMinutos: 1,
+            caloriasGastas: kcalDiaDia,
+            intensidade: "moderada",
+            origem: String(raw.origem || origem).slice(0, 40),
+            chaveImportacao: `${origem}:smartwatch:${data}`,
+            observacao: obsPartes.join(" · ").slice(0, 400)
+          };
+
+          if (swExistente) {
+            if (atualizarDiasExistentes) {
+              await swExistente.update(payloadSw);
+              importados.smartwatch++;
+            }
+          } else {
+            await Exercicio.create({ usuarioId, data, ...payloadSw });
+            importados.smartwatch++;
+          }
+        }
+      } catch (err) {
+        erros.push(`Passos (${raw?.data || "?"}): ${err.message}`);
+      }
+    }
+
+    const totalImportados = importados.exercicios + importados.peso + importados.sono + importados.passos;
+    const totalIgnorados = ignorados.exercicios + ignorados.peso + ignorados.sono + ignorados.passos;
+
+    return {
+      origem,
+      importados,
+      ignorados,
+      totalImportados,
+      totalIgnorados,
+      erros
+    };
   }
 
   // ---------------- MENSTRUAÇÃO ----------------
